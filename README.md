@@ -85,9 +85,20 @@ Die App erledigt beim Kopieren die URL-Kodierung des Dateinamens. Die Links gelt
 
 1. Jingles öffnen. In OBS eine **macOS-Audioaufnahme** hinzufügen, **Anwendungsaudioaufnahme** wählen und **Jingles** als Anwendung auswählen.
 2. In den erweiterten Audioeigenschaften Jingles einer eigenen Aufnahmespur zuordnen, zum Beispiel **Spur 3**, und diese Spur in den Aufnahmeeinstellungen aktivieren. Das Mikrofon kann auf einer anderen Spur liegen.
-3. Eine kurze Probe aufnehmen. Prüfe im OBS-Mixer, ob der Jingles-Kanal ausschlägt, und kontrolliere die Spur in der Aufnahmedatei. Falls OBS nach einem Update keinen Pegel zeigt, prüfe die Anwendungsauswahl und starte OBS bei geöffneter Jingles-App neu.
+3. Eine kurze Probe aufnehmen. Prüfe im OBS-Mixer, ob der Jingles-Kanal ausschlägt, und kontrolliere die Spur in der Aufnahmedatei. Bleibt der Kanal stumm, prüfe die Anwendungsauswahl und lies den nächsten Abschnitt.
 
 Der Fade wirkt auf den Ton der App. Das Mikrofon bleibt separat. [OBS-Anleitung zur Mehrspuraufnahme](https://obsproject.com/kb/multiple-audio-track-recording-guide)
+
+### Jingles nach OBS öffnen
+
+OBS sucht die App einer Anwendungsaudioaufnahme nur beim Start und beim Öffnen der Quelleneigenschaften. Öffnest du Jingles erst nach OBS oder startest Jingles nach einem Update neu, bleibt der Kanal stumm, bis OBS neu startet. Das gilt für jede App, etwa auch für Chrome mit VDO.Ninja.
+
+Das Skript [`AppAudioReconnect.lua`](https://github.com/maikpurrmann/jingles/releases/latest/download/AppAudioReconnect.lua) nimmt dir das ab. Es prüft alle zwei Sekunden, ob die Apps deiner Anwendungsaudioaufnahmen laufen. Startet eine davon, verbindet es die passende Quelle kurz darauf neu. Die Reihenfolge beim Öffnen spielt dann keine Rolle mehr.
+
+1. Die Datei in einem festen Ordner ablegen, zum Beispiel `~/Library/Application Support/obs-studio/app-audio-reconnect/`.
+2. In OBS **Werkzeuge → Skripte** öffnen, auf **+** klicken und die Datei wählen.
+
+OBS lädt das Skript danach bei jedem Start mit. Im Skriptprotokoll unter **Werkzeuge → Skripte → Skriptprotokoll** siehst du, wann es eine Quelle neu verbunden hat.
 
 ### Jingle-Restzeit an Gesprächspartner senden
 

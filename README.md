@@ -12,6 +12,8 @@ Jingles ist ein macOS-Soundboard für Podcasts und Live-Aufnahmen. Spiele WAV- u
 
 Voraussetzung für den fertigen Download ist ein Mac mit Apple-Chip und macOS 13 Ventura oder neuer.
 
+Zu jeder Version gibt es drei Downloads. Die App brauchst du immer. Das [Stream-Deck-Plugin](#stream-deck) und das [OBS-Paket](#obs) mit den Skripten für OBS sind Zubehör für die jeweilige Software.
+
 1. Die ZIP-Datei entpacken, `Jingles.app` in den gewünschten Programme-Ordner ziehen und öffnen. Bei einem Update zuerst Jingles beenden und die vorhandene App am bisherigen Ort ersetzen.
 2. Über das Ordnersymbol einen Ordner mit WAV- oder MP3-Dateien auswählen. Jingles spielt über die aktuelle macOS-Tonausgabe.
 3. Einen Einspieler über das Play-Symbol in seiner Zeile starten. Mit **Aktualisieren** liest Jingles den Ordner erneut ein.
@@ -93,10 +95,10 @@ Der Fade wirkt auf den Ton der App. Das Mikrofon bleibt separat. [OBS-Anleitung 
 
 OBS sucht die App einer Anwendungsaudioaufnahme nur beim Start und beim Öffnen der Quelleneigenschaften. Öffnest du Jingles erst nach OBS oder startest Jingles nach einem Update neu, bleibt der Kanal stumm, bis OBS neu startet. Das gilt für jede App, etwa auch für Chrome mit VDO.Ninja.
 
-Das Skript [`AppAudioReconnect.lua`](https://github.com/maikpurrmann/jingles/releases/latest/download/AppAudioReconnect.lua) nimmt dir das ab. Es prüft alle zwei Sekunden, ob die Apps deiner Anwendungsaudioaufnahmen laufen. Startet eine davon, verbindet es die passende Quelle kurz darauf neu. Die Reihenfolge beim Öffnen spielt dann keine Rolle mehr.
+Das Skript `AppAudioReconnect.lua` aus dem [OBS-Paket](https://github.com/maikpurrmann/jingles/releases/download/v0.5.8/Jingles-OBS.zip) nimmt dir das ab. Es prüft alle zwei Sekunden, ob die Apps deiner Anwendungsaudioaufnahmen laufen. Startet eine davon, verbindet es die passende Quelle kurz darauf neu. Die Reihenfolge beim Öffnen spielt dann keine Rolle mehr.
 
-1. Die Datei in einem festen Ordner ablegen, zum Beispiel `~/Library/Application Support/obs-studio/app-audio-reconnect/`.
-2. In OBS **Werkzeuge → Skripte** öffnen, auf **+** klicken und die Datei wählen.
+1. Das OBS-Paket in einem festen, beschreibbaren Ordner entpacken, zum Beispiel `~/Library/Application Support/obs-studio/jingles/`.
+2. In OBS **Werkzeuge → Skripte** öffnen, auf **+** klicken und `AppAudioReconnect.lua` wählen.
 
 OBS lädt das Skript danach bei jedem Start mit. Im Skriptprotokoll unter **Werkzeuge → Skripte → Skriptprotokoll** siehst du, wann es eine Quelle neu verbunden hat.
 
@@ -106,7 +108,7 @@ Ab Jingles 0.5.3 liefert `http://127.0.0.1:17639/obs/jingle` eine transparente R
 
 Wenn der Countdown nur im Gesprächsbild sichtbar sein soll, lege in OBS eine Szene **Ninja** an und binde die Aufnahmeszene als Szenenquelle ein. Füge darüber die Browserquelle hinzu. Wähle in den Einstellungen der virtuellen Kamera **Szene → Ninja**. Die OBS-Aufnahme verwendet die normale Programmszene. VDO.Ninja verwendet **OBS Virtual Camera** als Kamera. [OBS zur virtuellen Kamera](https://obsproject.com/kb/virtual-camera-guide)
 
-Für die **Aufnahmezeit** lade das [OBS-Paket](https://github.com/maikpurrmann/jingles/releases/download/v0.5.8/Jingles-OBS-Aufnahmezeit.zip) und entpacke `RecordingTimer.lua` und `RecordingTimer.html` gemeinsam in einem beschreibbaren Ordner. Lade die Lua-Datei über **Werkzeuge → Skripte**. Füge die HTML-Datei als lokale Browserquelle in **Ninja** hinzu. Verwende für beide Einblendungen dieselben Quellabmessungen und richte die Aufnahmezeit am rechten Bildrand aus. Die Uhr läuft direkt in OBS.
+Für die **Aufnahmezeit** verwendest du `RecordingTimer.lua` und `RecordingTimer.html` aus dem [OBS-Paket](https://github.com/maikpurrmann/jingles/releases/download/v0.5.8/Jingles-OBS.zip). Beide müssen im selben beschreibbaren Ordner liegen. Lade die Lua-Datei über **Werkzeuge → Skripte**. Füge die HTML-Datei als lokale Browserquelle in **Ninja** hinzu. Verwende für beide Einblendungen dieselben Quellabmessungen und richte die Aufnahmezeit am rechten Bildrand aus. Die Uhr läuft direkt in OBS.
 
 ## Aus dem Quellcode bauen
 
@@ -137,3 +139,5 @@ npm run package
 ```
 
 `npm run package` prüft den TypeScript-Code, baut das Plugin-Bundle neu und validiert es vor dem Packen. Der Installer liegt danach unter `build/de.maikpurrmann.jingles.streamDeckPlugin` im Repository. Auf GitHub heißt der Installer `Jingles.streamDeckPlugin`.
+
+Das OBS-Paket packst du mit `obs/package.sh`. Es landet unter `build/Jingles-OBS.zip`.

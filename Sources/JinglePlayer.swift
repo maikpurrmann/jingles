@@ -34,6 +34,10 @@ final class JinglePlayer: NSObject, ObservableObject, AVAudioPlayerDelegate {
     }
 
     var selectedFilename: String? { nextFilename ?? currentFilename ?? files.first?.lastPathComponent }
+    /// Length of the selected jingle; the clocks show it while nothing plays.
+    var selectedDuration: Int? {
+        files.first { $0.lastPathComponent == selectedFilename }.flatMap { durations[$0] }
+    }
     var canPlay: Bool {
         guard let selectedFilename else { return false }
         return state != .playing || selectedFilename != currentFilename

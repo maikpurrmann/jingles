@@ -97,7 +97,6 @@ private struct StudioScrew: View {
 }
 
 struct StudioNameplate: View {
-    let folder: URL?
 
     var body: some View {
         let plate = RoundedRectangle(cornerRadius: 5)
@@ -112,15 +111,12 @@ struct StudioNameplate: View {
                     .shadow(color: .black, radius: 0.6, y: 1)
                     .accessibilityLabel("Jingles")
                     .accessibilityAddTraits(.isHeader)
-                Text(folder?.lastPathComponent ?? "Kein Ordner ausgewählt")
+                Text("Soundboard")
                     .font(.system(size: 9, weight: .semibold))
                     .tracking(1.1)
                     .textCase(.uppercase)
                     .lineLimit(1)
-                    .truncationMode(.middle)
                     .foregroundStyle(StudioPalette.muted)
-                    .frame(maxWidth: 146)
-                    .help(folder?.path ?? "")
             }
             .fixedSize(horizontal: true, vertical: false)
             StudioScrew()
@@ -187,11 +183,12 @@ struct StudioConsole: View {
     }
 
     private var clock: some View {
-        let seconds = player.remainingSeconds ?? 0
+        // While nothing plays, the clock shows the length of the selected jingle, like Retro.
+        let seconds = player.remainingSeconds ?? player.selectedDuration ?? 0
         let paused = player.canStop && !player.canPause
         return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                Text(paused ? "Pausiert" : "Restzeit")
+                Text(paused ? "Pausiert" : player.remainingSeconds == nil ? "Länge" : "Restzeit")
                     .font(.system(size: 10, weight: .semibold, design: .monospaced))
                     .tracking(1.3)
                     .textCase(.uppercase)

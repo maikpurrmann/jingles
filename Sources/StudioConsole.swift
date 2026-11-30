@@ -196,6 +196,7 @@ struct StudioConsole: View {
                     .tracking(1.3)
                     .textCase(.uppercase)
                     .foregroundStyle(StudioPalette.muted)
+                    .fixedSize() // at 500 pt the label wrapped; the clock shrinks instead
                 Spacer(minLength: 8)
                 Text("\(seconds / 60):\(String(format: "%02d", seconds % 60))")
                     .font(.system(size: 31, weight: .medium, design: .monospaced))

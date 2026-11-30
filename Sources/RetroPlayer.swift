@@ -38,7 +38,7 @@ struct RetroPlayerView: View {
 
     private var mainPanel: some View {
         VStack(spacing: 7) {
-            RetroTitleStrip(title: "Jingles", detail: player.folder?.lastPathComponent)
+            RetroTitleStrip(title: "Jingles", detail: "Soundboard")
             HStack(alignment: .top, spacing: 8) {
                 RetroDisplay(player: player)
                 VStack(alignment: .leading, spacing: 7) {
@@ -157,7 +157,7 @@ struct RetroPlayerView: View {
             Button(action: player.chooseFolder) {
                 Label("Ordner auswählen", systemImage: "eject.fill")
             }
-            .help("Ordner auswählen")
+            .help(folderHelp(player.folder))
             .padding(.leading, 6)
             Spacer(minLength: 6)
             Button(action: player.refresh) {
@@ -337,9 +337,7 @@ private struct RetroDisplay: View {
         }
     }
 
-    private var selectedSeconds: Int? {
-        player.files.first { $0.lastPathComponent == player.selectedFilename }.flatMap { player.durations[$0] }
-    }
+    private var selectedSeconds: Int? { player.selectedDuration }
 }
 
 /// 5×7 pixel digits with faint unlit pixels, drawn in a Canvas.

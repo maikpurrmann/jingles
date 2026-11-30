@@ -63,6 +63,11 @@ struct JinglesApp: App {
     }
 }
 
+/// The folder is no longer shown in the window; its button names it in the tooltip.
+func folderHelp(_ folder: URL?) -> String {
+    folder.map { "Ordner auswählen (jetzt: \($0.lastPathComponent))" } ?? "Ordner auswählen"
+}
+
 private final class JinglesApplicationDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let application = notification.object as? NSApplication,
@@ -91,18 +96,15 @@ private struct JinglesView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
                 if isStudio {
-                    StudioNameplate(folder: player.folder)
+                    StudioNameplate()
                 } else {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Jingles")
                             .font(.system(size: 30, weight: .semibold))
                             .accessibilityAddTraits(.isHeader)
-                        Text(player.folder?.lastPathComponent ?? "Kein Ordner ausgewählt")
+                        Text("Soundboard")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                            .help(player.folder?.path ?? "")
                     }
                 }
                 Spacer()
@@ -114,7 +116,7 @@ private struct JinglesView: View {
                 Button(action: player.chooseFolder) {
                     Label("Ordner auswählen", systemImage: "folder")
                 }
-                .help("Ordner auswählen")
+                .help(folderHelp(player.folder))
                 Button {
                     popovers.showsInfo.toggle()
                 } label: {
@@ -134,17 +136,8 @@ private struct JinglesView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 40)
-            } else if isStudio {
-                studioList
             } else {
-                List(player.files, id: \.self, selection: Binding(
-                    get: { player.selectedFilename },
-                    set: { player.select($0) }
-                )) { file in
-                    jingleRow(file)
-                        .tag(file.lastPathComponent)
-                }
-                .listStyle(.bordered)
+                jingleList
             }
             if isStudio {
                 StudioConsole(player: player)
@@ -208,10 +201,11 @@ private struct JinglesView: View {
     private var playbackClock: some View {
         let paused = player.canStop && !player.canPause
         return VStack(spacing: 0) {
-            Text(paused ? "Restzeit · Pausiert" : "Restzeit")
+            // While nothing plays, the clock shows the length of the selected jingle, like Retro.
+            Text(paused ? "Restzeit · Pausiert" : player.remainingSeconds == nil ? "Länge" : "Restzeit")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
-            Text(timeLabel(player.remainingSeconds ?? 0))
+            Text(timeLabel(player.remainingSeconds ?? player.selectedDuration ?? 0))
                 .font(.system(size: 36, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -256,7 +250,9 @@ private struct JinglesView: View {
                 player.toggleFade()
             } label: {
                 Label {
-                    Text("\(state) · \(level) %").monospacedDigit()
+                    // Only the level: "Abgesenkt · 10 %" overflowed the 500 pt window. Orange marks the state.
+                    Text("\(level) %").monospacedDigit()
+                        .frame(minWidth: 44, alignment: .trailing) // 10 % and 100 % keep the clock in place
                 } icon: {
                     Image(systemName: player.isLowered ? "speaker.wave.1" : "speaker.wave.2")
                 }
@@ -308,30 +304,37 @@ private struct JinglesView: View {
         seconds.formatted(.number.precision(.fractionLength(1))) + " s"
     }
 
-    private var studioList: some View {
-        ScrollView {
+    /// One accent per appearance: amber in Studio, the system accent in Standard. The selected
+    /// row gets a light tint and a thin bar instead of a full selection highlight.
+    private var accent: Color { isStudio ? StudioPalette.amber : .accentColor }
+
+    private var jingleList: some View {
+        let shape = RoundedRectangle(cornerRadius: isStudio ? 5 : 6)
+        return ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(player.files, id: \.self) { file in
                     let selected = file.lastPathComponent == player.selectedFilename
                     jingleRow(file)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
-                        .background(selected ? StudioPalette.amber.opacity(0.15) : .clear)
+                        .background(selected ? accent.opacity(isStudio ? 0.15 : 0.12) : .clear)
                         .overlay(alignment: .leading) {
                             if selected {
-                                Rectangle().fill(StudioPalette.amber).frame(width: 2)
+                                Rectangle().fill(accent).frame(width: 2)
                             }
                         }
                         .overlay(alignment: .bottom) {
-                            Rectangle().fill(StudioPalette.cream.opacity(0.09)).frame(height: 1)
+                            Rectangle()
+                                .fill(isStudio ? StudioPalette.cream.opacity(0.09) : Color.primary.opacity(0.06))
+                                .frame(height: 1)
                         }
                 }
             }
         }
-        .background(Color(white: 0.095))
-        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .background(isStudio ? Color(white: 0.095) : Color(nsColor: .controlBackgroundColor))
+        .clipShape(shape)
         .overlay {
-            RoundedRectangle(cornerRadius: 5).strokeBorder(StudioPalette.cream.opacity(0.20))
+            shape.strokeBorder(isStudio ? StudioPalette.cream.opacity(0.20) : Color(nsColor: .separatorColor))
                 .allowsHitTesting(false)
         }
     }
@@ -340,7 +343,7 @@ private struct JinglesView: View {
         let name = file.lastPathComponent
         let remaining = name == player.currentFilename ? player.remainingSeconds : nil
         let isPlaying = remaining != nil && player.canPause
-        let playingColor = isStudio ? StudioPalette.amber : Color.mint
+        let playingColor = accent
         let timeColor: Color = if name == player.selectedFilename {
             .primary
         } else if remaining != nil {
@@ -361,21 +364,16 @@ private struct JinglesView: View {
             }
             .help("„\(name)“ von Anfang an abspielen")
             .accessibilityLabel("„\(name)“ abspielen")
-            if isStudio {
-                Button {
-                    player.select(name)
-                } label: {
-                    jingleRowDetails(name, file: file, remaining: remaining, isPlaying: isPlaying,
-                                     playingColor: playingColor, timeColor: timeColor)
-                        .contentShape(Rectangle())
-                        .frame(minHeight: 24)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(name == player.selectedFilename ? .isSelected : [])
-            } else {
+            Button {
+                player.select(name)
+            } label: {
                 jingleRowDetails(name, file: file, remaining: remaining, isPlaying: isPlaying,
                                  playingColor: playingColor, timeColor: timeColor)
+                    .contentShape(Rectangle())
+                    .frame(minHeight: 24)
             }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(name == player.selectedFilename ? .isSelected : [])
         }
         .buttonStyle(.borderless)
         .padding(.vertical, 3)

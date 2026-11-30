@@ -4,7 +4,7 @@ Jingles ist ein macOS-Soundboard für Podcasts und Live-Aufnahmen. Spiele WAV- u
 
 ## Download und Installation
 
-**[Jingles 0.5.8 für Apple-Chips herunterladen](https://github.com/maikpurrmann/jingles/releases/download/v0.5.8/Jingles-0.5.8-macos-arm64.zip)** · [Versionshinweise](https://github.com/maikpurrmann/jingles/releases/tag/v0.5.8)
+**[Jingles 0.5.9 für Apple-Chips herunterladen](https://github.com/maikpurrmann/jingles/releases/download/v0.5.9/Jingles-0.5.9-macos-arm64.zip)** · [Versionshinweise](https://github.com/maikpurrmann/jingles/releases/tag/v0.5.9)
 
 | Standard | Studio | Retro |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Jingles lässt sich direkt im App-Fenster bedienen. Für Aufnahmen mit dem Strea
 
 ### Plugin einrichten
 
-Du brauchst Jingles ab **0.5.0** und Stream Deck ab **7.1**. Lade das [Jingles-Plugin für Stream Deck](https://github.com/maikpurrmann/jingles/releases/download/v0.5.8/Jingles.streamDeckPlugin) und öffne die Datei per Doppelklick.
+Du brauchst Jingles ab **0.5.0** und Stream Deck ab **7.1**. Lade das [Jingles-Plugin für Stream Deck](https://github.com/maikpurrmann/jingles/releases/download/v0.5.9/Jingles.streamDeckPlugin) und öffne die Datei per Doppelklick.
 
 1. Jingles öffnen und den Einspielerordner wählen.
 2. Im Stream Deck die Aktion **Jingles → Jingle** auf einen Tastenplatz ziehen. In den Einstellungen der Taste unter **Einspieler** die gewünschte Datei wählen. Für weitere Einspieler kannst du jeweils eine weitere Taste belegen.
@@ -95,7 +95,7 @@ Der Fade wirkt auf den Ton der App. Das Mikrofon bleibt separat. [OBS-Anleitung 
 
 OBS sucht die App einer Anwendungsaudioaufnahme nur beim Start und beim Öffnen der Quelleneigenschaften. Öffnest du Jingles erst nach OBS oder startest Jingles nach einem Update neu, bleibt der Kanal stumm, bis OBS neu startet. Das gilt für jede App, etwa auch für Chrome mit VDO.Ninja.
 
-Das Skript `AppAudioReconnect.lua` aus dem [OBS-Paket](https://github.com/maikpurrmann/jingles/releases/download/v0.5.8/Jingles-OBS.zip) nimmt dir das ab. Es prüft alle zwei Sekunden, ob die Apps deiner Anwendungsaudioaufnahmen laufen. Startet eine davon, verbindet es die passende Quelle kurz darauf neu. Die Reihenfolge beim Öffnen spielt dann keine Rolle mehr.
+Das Skript `AppAudioReconnect.lua` aus dem [OBS-Paket](https://github.com/maikpurrmann/jingles/releases/download/v0.5.9/Jingles-OBS.zip) nimmt dir das ab. Es prüft alle zwei Sekunden, ob die Apps deiner Anwendungsaudioaufnahmen laufen. Startet eine davon, verbindet es die passende Quelle kurz darauf neu. Die Reihenfolge beim Öffnen spielt dann keine Rolle mehr.
 
 1. Das OBS-Paket in einem festen, beschreibbaren Ordner entpacken, zum Beispiel `~/Library/Application Support/obs-studio/jingles/`.
 2. In OBS **Werkzeuge → Skripte** öffnen, auf **+** klicken und `AppAudioReconnect.lua` wählen.
@@ -108,7 +108,7 @@ Ab Jingles 0.5.3 liefert `http://127.0.0.1:17639/obs/jingle` eine transparente R
 
 Wenn der Countdown nur im Gesprächsbild sichtbar sein soll, lege in OBS eine Szene **Ninja** an und binde die Aufnahmeszene als Szenenquelle ein. Füge darüber die Browserquelle hinzu. Wähle in den Einstellungen der virtuellen Kamera **Szene → Ninja**. Die OBS-Aufnahme verwendet die normale Programmszene. VDO.Ninja verwendet **OBS Virtual Camera** als Kamera. [OBS zur virtuellen Kamera](https://obsproject.com/kb/virtual-camera-guide)
 
-Für die **Aufnahmezeit** verwendest du `RecordingTimer.lua` und `RecordingTimer.html` aus dem [OBS-Paket](https://github.com/maikpurrmann/jingles/releases/download/v0.5.8/Jingles-OBS.zip). Beide müssen im selben beschreibbaren Ordner liegen. Lade die Lua-Datei über **Werkzeuge → Skripte**. Füge die HTML-Datei als lokale Browserquelle in **Ninja** hinzu. Verwende für beide Einblendungen dieselben Quellabmessungen und richte die Aufnahmezeit am rechten Bildrand aus. Die Uhr läuft direkt in OBS.
+Für die **Aufnahmezeit** verwendest du `RecordingTimer.lua` und `RecordingTimer.html` aus dem [OBS-Paket](https://github.com/maikpurrmann/jingles/releases/download/v0.5.9/Jingles-OBS.zip). Beide müssen im selben beschreibbaren Ordner liegen. Lade die Lua-Datei über **Werkzeuge → Skripte**. Füge die HTML-Datei als lokale Browserquelle in **Ninja** hinzu. Verwende für beide Einblendungen dieselben Quellabmessungen und richte die Aufnahmezeit am rechten Bildrand aus. Die Uhr läuft direkt in OBS.
 
 ## Aus dem Quellcode bauen
 
